@@ -4,7 +4,7 @@
     "title": "YOLO Non-Maximum Suppression (NMS) & IoU Engine",
     "category": "Computer Vision / YOLO",
     "description": "Sifirdan Python ile IoU (Intersection over Union) hesaplama ve cok sinifli Non-Maximum Suppression (NMS) algoritmasi.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "02_sql_window_anomaly_detector",
