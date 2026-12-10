@@ -11,4 +11,5 @@ Bu repo, kendi kendini besleyen **test onaylı bir AI geliştirme hattı (Automa
 
 ## 📂 Tamamlanan Lablar
 <!-- LABS_LIST -->
-*İlk otomatik lab Pull Request'i bekleniyor...*
+- **[YOLO Non-Maximum Suppression (NMS) & IoU Engine](./labs/01_yolo_nms_from_scratch/)** `Computer Vision / YOLO` — Sifirdan Python ile IoU (Intersection over Union) hesaplama ve cok sinifli Non-Maximum Suppression (NMS) algoritmasi.
+
