@@ -1,6 +1,7 @@
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -9,6 +10,7 @@ BACKLOG_PATH = Path("backlog.json")
 ROOT_README_PATH = Path("README.md")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+MAX_ATTEMPTS = 3
 
 
 def set_github_output(key: str, value: str) -> None:
@@ -26,36 +28,14 @@ def get_next_pending_item(backlog: list[dict]) -> dict | None:
     return None
 
 
-def call_openrouter(item: dict) -> dict:
+def call_openrouter(messages: list[dict]) -> dict:
     api_key = os.getenv("OPENROUTER_API_KEY")
     if not api_key:
         raise RuntimeError("OPENROUTER_API_KEY ortam degiskeni tanimli degil!")
 
-    system_prompt = (
-        "Sen kidemli bir Yapay Zeka ve Yazilim Muhendisisin. "
-        "Verilen muhendislik konusu icin uretim kalitesinde, temiz ve test edilebilir bir Python mini labi uret. "
-        "KESIN KURALLAR:\n"
-        "1. main.py icinde SADECE Python 3.11 standart kutuphanelerini kullan (math, sqlite3, statistics, dataclasses, collections, typing vb.). Harici pip paketi KULLANMA.\n"
-        "2. test_main.py icinde pytest kullanarak main.py'yi test eden en az 3 anlamli birim testi yaz. "
-        "Import icin test dosyasinin en ustune 'import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent))' ekle ve 'from main import ...' kullan.\n"
-        "3. README.md dosyasini Turkce, net ve mulakatta anlatilabilir teknik ozet seklinde yaz.\n"
-        "4. SADECE su 3 anahtara sahip gecerli bir JSON nesnesi dondur: module_code, test_code, lab_readme."
-    )
-
-    user_prompt = (
-        f"Lab ID: {item['id']}\n"
-        f"Baslik: {item['title']}\n"
-        f"Kategori: {item['category']}\n"
-        f"Aciklama: {item['description']}\n\n"
-        "Tum kodlarin syntax hatasiz ve pytest ile ilk seferde gecerli oldugundan emin ol."
-    )
-
     payload = {
         "model": DEFAULT_MODEL,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
+        "messages": messages,
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
     }
@@ -67,7 +47,7 @@ def call_openrouter(item: dict) -> dict:
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
             "HTTP-Referer": "https://github.com/ai-engineering-labs",
-            "X-Title": "AI Engineering Labs Bot",
+            "X-Title": "AI Engineering Labs Self-Healing Bot",
         },
         method="POST",
     )
@@ -91,6 +71,16 @@ def call_openrouter(item: dict) -> dict:
             raise ValueError(f"Model ciktisinda eksik veya hatali alan: {key}")
 
     return parsed
+
+
+def run_pytest(test_file: Path) -> tuple[bool, str]:
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "-v", str(test_file)],
+        capture_output=True,
+        text=True,
+    )
+    output = (result.stdout + "\n" + result.stderr).strip()
+    return result.returncode == 0, output
 
 
 def update_root_readme(item: dict) -> None:
@@ -130,14 +120,68 @@ def main() -> None:
         sys.exit(0)
 
     print(f"Secilen lab: {item['id']} — {item['title']} (Model: {DEFAULT_MODEL})")
-    generated = call_openrouter(item)
+
+    system_prompt = (
+        "Sen kidemli bir Yapay Zeka ve Yazilim Muhendisisin. "
+        "Verilen muhendislik konusu icin uretim kalitesinde, temiz ve test edilebilir bir Python mini labi uret. "
+        "KESIN KURALLAR:\n"
+        "1. main.py icinde SADECE Python 3.11 standart kutuphanelerini kullan (math, sqlite3, statistics, dataclasses, collections, typing vb.). Harici pip paketi KULLANMA.\n"
+        "2. test_main.py icinde pytest kullanarak main.py'yi test eden en az 3 anlamli birim testi yaz. "
+        "Import icin test dosyasinin en ustune 'import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent))' ekle ve 'from main import ...' kullan.\n"
+        "3. Testlerdeki beklenen degerleri (assert) matematiksel olarak dikkatlice dogrula.\n"
+        "4. README.md dosyasini Turkce, net ve mulakatta anlatilabilir teknik ozet seklinde yaz.\n"
+        "5. SADECE su 3 anahtara sahip gecerli bir JSON nesnesi dondur: module_code, test_code, lab_readme."
+    )
+
+    user_prompt = (
+        f"Lab ID: {item['id']}\n"
+        f"Baslik: {item['title']}\n"
+        f"Kategori: {item['category']}\n"
+        f"Aciklama: {item['description']}\n\n"
+        "Tum kodlarin syntax hatasiz ve pytest ile gecerli oldugundan emin ol."
+    )
+
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
 
     lab_dir = Path("labs") / item["id"]
     lab_dir.mkdir(parents=True, exist_ok=True)
+    test_file = lab_dir / "test_main.py"
 
-    (lab_dir / "main.py").write_text(generated["module_code"].strip() + "\n", encoding="utf-8")
-    (lab_dir / "test_main.py").write_text(generated["test_code"].strip() + "\n", encoding="utf-8")
-    (lab_dir / "README.md").write_text(generated["lab_readme"].strip() + "\n", encoding="utf-8")
+    passed = False
+    last_error = ""
+
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        print(f"--- Deneme {attempt}/{MAX_ATTEMPTS} ---")
+        generated = call_openrouter(messages)
+
+        (lab_dir / "main.py").write_text(generated["module_code"].strip() + "\n", encoding="utf-8")
+        (lab_dir / "test_main.py").write_text(generated["test_code"].strip() + "\n", encoding="utf-8")
+        (lab_dir / "README.md").write_text(generated["lab_readme"].strip() + "\n", encoding="utf-8")
+
+        passed, test_output = run_pytest(test_file)
+        if passed:
+            print(f"Basarili! Tum pytest testleri {attempt}. denemede gecti.")
+            break
+
+        print(f"Deneme {attempt} basarisiz oldu, hata modele geri gonderiliyor...")
+        last_error = test_output
+        messages.append({"role": "assistant", "content": json.dumps(generated, ensure_ascii=False)})
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    "Pytest asagidaki hatayi verdi. Hatayi analiz et, main.py veya test_main.py "
+                    "dosyalarini duzelt ve ayni JSON formatinda (module_code, test_code, lab_readme) "
+                    f"guncel halini dondur:\n\n{test_output[-2000:]}"
+                ),
+            }
+        )
+
+    if not passed:
+        raise RuntimeError(f"{MAX_ATTEMPTS} denemede testler gecemedi:\n{last_error}")
 
     item["status"] = "completed"
     BACKLOG_PATH.write_text(
@@ -151,7 +195,7 @@ def main() -> None:
     set_github_output("lab_title", item["title"])
     set_github_output("lab_category", item["category"])
 
-    print(f"Lab dosyalari olusturuldu: {lab_dir}")
+    print(f"Lab hazir ve testlerden gecti: {lab_dir}")
 
 
 if __name__ == "__main__":
