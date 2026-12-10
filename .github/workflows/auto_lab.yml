@@ -1,0 +1,63 @@
+name: Auto AI Lab Generator
+
+on:
+  schedule:
+    # Her Pazartesi ve Persembe 07:00 UTC (Turkiye saatiyle 10:00)
+    - cron: "0 7 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-and-pr:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Generate next lab via OpenRouter
+        id: gen
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: "openai/gpt-4o-mini"
+        run: python scripts/generate_lab.py
+
+      - name: Run quality gate (pytest)
+        if: steps.gen.outputs.has_item == 'true'
+        run: pytest -v labs/${{ steps.gen.outputs.lab_id }}/test_main.py
+
+      - name: Create Pull Request
+        if: steps.gen.outputs.has_item == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="lab/${{ steps.gen.outputs.lab_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "feat(lab): add ${{ steps.gen.outputs.lab_id }}"
+          git push --force origin "$BRANCH"
+
+          gh pr create \
+            --title "feat(lab): ${{ steps.gen.outputs.lab_title }}" \
+            --body "### 🤖 Otomatik AI Lab Üretimi
+
+          - **Lab ID:** \`${{ steps.gen.outputs.lab_id }}\`
+          - **Kategori:** \`${{ steps.gen.outputs.lab_category }}\`
+          - **Kalite Kapısı:** \`pytest\` birim testleri başarıyla geçti ✅
+
+          Kodu inceledikten sonra **Merge pull request** diyerek \`main\` dalına birleştirebilirsin." \
+            --base main \
+            --head "$BRANCH"
