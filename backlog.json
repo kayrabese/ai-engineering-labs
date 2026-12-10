@@ -1,0 +1,58 @@
+[
+  {
+    "id": "01_yolo_nms_from_scratch",
+    "title": "YOLO Non-Maximum Suppression (NMS) & IoU Engine",
+    "category": "Computer Vision / YOLO",
+    "description": "Sifirdan Python ile IoU (Intersection over Union) hesaplama ve cok sinifli Non-Maximum Suppression (NMS) algoritmasi.",
+    "status": "pending"
+  },
+  {
+    "id": "02_sql_window_anomaly_detector",
+    "title": "SQL Window Functions Anomaly Detector",
+    "category": "SQL / Data Analytics",
+    "description": "SQLite Window Functions (AVG OVER, LAG) kullanarak endustriyel sensor ve uretim verisinde anomali tespiti yapan Python/SQL modulu.",
+    "status": "pending"
+  },
+  {
+    "id": "03_active_learning_uncertainty_sampler",
+    "title": "Active Learning Uncertainty Sampler",
+    "category": "Data Labeling / ML",
+    "description": "Veri etiketleme maliyetini dusurmek icin Shannon Entropy ve Margin Sampling ile en belirsiz ornekleri secen Active Learning modulu.",
+    "status": "pending"
+  },
+  {
+    "id": "04_rag_chunker_and_bm25",
+    "title": "LLM RAG Text Chunker & BM25 Retriever",
+    "category": "NLP / LLM",
+    "description": "LLM RAG sistemleri icin ortusmeli metin parcalayici (sliding-window chunker) ve sifirdan BM25 belge siralama motoru.",
+    "status": "pending"
+  },
+  {
+    "id": "05_edge_latency_fps_profiler",
+    "title": "Edge AI FPS & P95/P99 Latency Profiler",
+    "category": "Edge AI / NVIDIA Jetson",
+    "description": "Jetson Orin/Nano benzeri uc cihazlar icin cikarim gecikmelerini (P50, P95, P99), FPS kararligini ve SLA ihlallerini analiz eden arac.",
+    "status": "pending"
+  },
+  {
+    "id": "06_sobel_convolution_kernel",
+    "title": "2D Convolution & Sobel Edge Detector",
+    "category": "Image Processing",
+    "description": "Harici kutuphane olmadan 2D matris konvolusyonu ve Sobel kenar tespit filtresinin saf Python implementasyonu.",
+    "status": "pending"
+  },
+  {
+    "id": "07_kalman_1d_object_tracker",
+    "title": "1D Kalman Filter for Object Tracking",
+    "category": "Computer Vision / Tracking",
+    "description": "Video karelerindeki gurultulu nesne koordinatlarini yumusatan ve bir sonraki konumu tahmin eden 1D Kalman Filtresi.",
+    "status": "pending"
+  },
+  {
+    "id": "08_cloud_vs_edge_tco_calculator",
+    "title": "Cloud vs Edge AI TCO & ROI Calculator",
+    "category": "Business Development / Product",
+    "description": "Endustriyel goruntu isleme projelerinde bulut GPU maliyeti ile Jetson Edge cihaz yatiriminin 3 yillik TCO ve ROI karsilastirma motoru.",
+    "status": "pending"
+  }
+]
