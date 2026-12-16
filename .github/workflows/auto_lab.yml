@@ -29,9 +29,13 @@ jobs:
       - name: Generate next lab via OpenRouter
         id: gen
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: "openai/gpt-4.1-nano"
+                - name: Generate next lab via Gemini API
+        id: gen
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_MODEL: "gemini-2.5-flash"
         run: python scripts/generate_lab.py
+
 
       - name: Run quality gate (pytest)
         if: steps.gen.outputs.has_item == 'true'
