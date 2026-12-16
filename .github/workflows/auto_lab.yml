@@ -30,7 +30,7 @@ jobs:
         id: gen
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: "openai/gpt-4o-mini"
+          OPENROUTER_MODEL: "openai/gpt-4o"
         run: python scripts/generate_lab.py
 
       - name: Run quality gate (pytest)
