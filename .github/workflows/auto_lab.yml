@@ -30,7 +30,7 @@ jobs:
         id: gen
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: "deepseek/deepseek-v3.2"
+          OPENROUTER_MODEL: "openai/gpt-4.1-nano"
         run: python scripts/generate_lab.py
 
       - name: Run quality gate (pytest)
