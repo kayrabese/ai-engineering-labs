@@ -11,6 +11,7 @@ ROOT_README_PATH = Path("README.md")
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
 MAX_ATTEMPTS = 3
+REQUIRED_KEYS = ("module_code", "test_code", "lab_readme")
 
 
 def set_github_output(key: str, value: str) -> None:
@@ -66,9 +67,15 @@ def call_openrouter(messages: list[dict]) -> dict:
             raw_content = raw_content[4:].strip()
 
     parsed = json.loads(raw_content)
-    for key in ("module_code", "test_code", "lab_readme"):
-        if key not in parsed or not isinstance(parsed[key], str):
-            raise ValueError(f"Model ciktisinda eksik veya hatali alan: {key}")
+    if not isinstance(parsed, dict):
+        raise ValueError("Model ciktisi JSON nesnesi degil.")
+
+    missing = [k for k in REQUIRED_KEYS if k not in parsed or not isinstance(parsed[k], str) or not parsed[k].strip()]
+    if missing:
+        raise ValueError(
+            f"Eksik veya hatali alanlar: {', '.join(missing)}. "
+            f"Gelen anahtarlar: {list(parsed.keys())}"
+        )
 
     return parsed
 
@@ -130,7 +137,8 @@ def main() -> None:
         "Import icin test dosyasinin en ustune 'import sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parent))' ekle ve 'from main import ...' kullan.\n"
         "3. Testlerdeki beklenen degerleri (assert) matematiksel olarak dikkatlice dogrula.\n"
         "4. README.md dosyasini Turkce, net ve mulakatta anlatilabilir teknik ozet seklinde yaz.\n"
-        "5. SADECE su 3 anahtara sahip gecerli bir JSON nesnesi dondur: module_code, test_code, lab_readme."
+        "5. SADECE asagidaki tam 3 string anahtara sahip duz (ic ice olmayan) bir JSON nesnesi dondur:\n"
+        '{"module_code": "...", "test_code": "...", "lab_readme": "..."}'
     )
 
     user_prompt = (
@@ -138,7 +146,8 @@ def main() -> None:
         f"Baslik: {item['title']}\n"
         f"Kategori: {item['category']}\n"
         f"Aciklama: {item['description']}\n\n"
-        "Tum kodlarin syntax hatasiz ve pytest ile gecerli oldugundan emin ol."
+        "Tum kodlarin syntax hatasiz ve pytest ile gecerli oldugundan emin ol. "
+        "Yaniti mutlaka module_code, test_code ve lab_readme anahtarlariyla JSON olarak ver."
     )
 
     messages = [
@@ -155,7 +164,22 @@ def main() -> None:
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"--- Deneme {attempt}/{MAX_ATTEMPTS} ---")
-        generated = call_openrouter(messages)
+        try:
+            generated = call_openrouter(messages)
+        except (ValueError, json.JSONDecodeError) as exc:
+            print(f"Deneme {attempt} JSON/format hatasi: {exc}. Tekrar deneniyor...")
+            last_error = str(exc)
+            messages.append(
+                {
+                    "role": "user",
+                    "content": (
+                        f"Onceki yanitin format hatasi verdi: {exc}. "
+                        "Lutfen SADECE duz bir JSON nesnesi dondur ve tam olarak su 3 string anahtari kullan: "
+                        '"module_code", "test_code", "lab_readme".'
+                    ),
+                }
+            )
+            continue
 
         (lab_dir / "main.py").write_text(generated["module_code"].strip() + "\n", encoding="utf-8")
         (lab_dir / "test_main.py").write_text(generated["test_code"].strip() + "\n", encoding="utf-8")
@@ -166,7 +190,7 @@ def main() -> None:
             print(f"Basarili! Tum pytest testleri {attempt}. denemede gecti.")
             break
 
-        print(f"Deneme {attempt} basarisiz oldu, hata modele geri gonderiliyor...")
+        print(f"Deneme {attempt} pytest basarisiz oldu, hata modele geri gonderiliyor...")
         last_error = test_output
         messages.append({"role": "assistant", "content": json.dumps(generated, ensure_ascii=False)})
         messages.append(
@@ -174,14 +198,14 @@ def main() -> None:
                 "role": "user",
                 "content": (
                     "Pytest asagidaki hatayi verdi. Hatayi analiz et, main.py veya test_main.py "
-                    "dosyalarini duzelt ve ayni JSON formatinda (module_code, test_code, lab_readme) "
-                    f"guncel halini dondur:\n\n{test_output[-2000:]}"
+                    "dosyalarini duzelt ve tam olarak module_code, test_code, lab_readme anahtarlariyla "
+                    f"guncel JSON'u dondur:\n\n{test_output[-2000:]}"
                 ),
             }
         )
 
     if not passed:
-        raise RuntimeError(f"{MAX_ATTEMPTS} denemede testler gecemedi:\n{last_error}")
+        raise RuntimeError(f"{MAX_ATTEMPTS} denemede basarili olunamadi:\n{last_error}")
 
     item["status"] = "completed"
     BACKLOG_PATH.write_text(
