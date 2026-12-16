@@ -11,7 +11,7 @@
     "title": "SQL Window Functions Anomaly Detector",
     "category": "SQL / Data Analytics",
     "description": "SQLite Window Functions (AVG OVER, LAG) kullanarak endustriyel sensor ve uretim verisinde anomali tespiti yapan Python/SQL modulu.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "03_active_learning_uncertainty_sampler",
