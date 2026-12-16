@@ -8,8 +8,9 @@ import urllib.request
 
 BACKLOG_PATH = Path("backlog.json")
 ROOT_README_PATH = Path("README.md")
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+DEFAULT_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
+
 MAX_ATTEMPTS = 3
 REQUIRED_KEYS = ("module_code", "test_code", "lab_readme")
 
@@ -30,9 +31,10 @@ def get_next_pending_item(backlog: list[dict]) -> dict | None:
 
 
 def call_openrouter(messages: list[dict]) -> dict:
-    api_key = os.getenv("OPENROUTER_API_KEY")
+        api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("OPENROUTER_API_KEY ortam degiskeni tanimli degil!")
+        raise RuntimeError("GEMINI_API_KEY ortam degiskeni tanimli degil!")
+
 
     payload = {
         "model": DEFAULT_MODEL,
