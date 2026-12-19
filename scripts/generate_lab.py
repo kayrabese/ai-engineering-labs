@@ -30,11 +30,10 @@ def get_next_pending_item(backlog: list[dict]) -> dict | None:
     return None
 
 
-def call_openrouter(messages: list[dict]) -> dict:
-        api_key = os.getenv("GEMINI_API_KEY")
+def call_gemini(messages: list[dict]) -> dict:
+    api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY ortam degiskeni tanimli degil!")
-
 
     payload = {
         "model": DEFAULT_MODEL,
@@ -44,13 +43,11 @@ def call_openrouter(messages: list[dict]) -> dict:
     }
 
     req = urllib.request.Request(
-        OPENROUTER_URL,
+        API_URL,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {api_key}",
-            "HTTP-Referer": "https://github.com/ai-engineering-labs",
-            "X-Title": "AI Engineering Labs Self-Healing Bot",
         },
         method="POST",
     )
@@ -60,7 +57,7 @@ def call_openrouter(messages: list[dict]) -> dict:
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         err_body = exc.read().decode("utf-8", errors="ignore")
-        raise RuntimeError(f"OpenRouter API hatasi ({exc.code}): {err_body}") from exc
+        raise RuntimeError(f"Gemini API hatasi ({exc.code}): {err_body}") from exc
 
     raw_content = body["choices"][0]["message"]["content"].strip()
     if raw_content.startswith("```"):
@@ -167,7 +164,7 @@ def main() -> None:
     for attempt in range(1, MAX_ATTEMPTS + 1):
         print(f"--- Deneme {attempt}/{MAX_ATTEMPTS} ---")
         try:
-            generated = call_openrouter(messages)
+            generated = call_gemini(messages)
         except (ValueError, json.JSONDecodeError) as exc:
             print(f"Deneme {attempt} JSON/format hatasi: {exc}. Tekrar deneniyor...")
             last_error = str(exc)
