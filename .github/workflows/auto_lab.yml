@@ -50,14 +50,18 @@ jobs:
           git commit -m "feat(lab): add ${{ steps.gen.outputs.lab_id }}"
           git push --force origin "$BRANCH"
 
-          gh pr create \
-            --title "feat(lab): ${{ steps.gen.outputs.lab_title }}" \
-            --body "### 🤖 Otomatik AI Lab Üretimi
+          if [ "$(gh pr list --head "$BRANCH" --base main --state open --json number --jq 'length')" -gt 0 ]; then
+            echo "Bu branch icin zaten acik bir PR mevcut; branch guncellendi."
+          else
+            gh pr create \
+              --title "feat(lab): ${{ steps.gen.outputs.lab_title }}" \
+              --body "### 🤖 Otomatik AI Lab Üretimi
 
           - **Lab ID:** \`${{ steps.gen.outputs.lab_id }}\`
           - **Kategori:** \`${{ steps.gen.outputs.lab_category }}\`
           - **Kalite Kapısı:** \`pytest\` birim testleri başarıyla geçti ✅
 
           Kodu inceledikten sonra **Merge pull request** diyerek \`main\` dalına birleştirebilirsin." \
-            --base main \
-            --head "$BRANCH"
+              --base main \
+              --head "$BRANCH"
+          fi
