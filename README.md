@@ -11,5 +11,6 @@ Bu repo, kendi kendini besleyen **test onaylı bir AI geliştirme hattı (Automa
 
 ## 📂 Tamamlanan Lablar
 <!-- LABS_LIST -->
+- **[SQL Window Functions Anomaly Detector](./labs/02_sql_window_anomaly_detector/)** `SQL / Data Analytics` — SQLite Window Functions (AVG OVER, LAG) kullanarak endustriyel sensor ve uretim verisinde anomali tespiti yapan Python/SQL modulu.
 - **[YOLO Non-Maximum Suppression (NMS) & IoU Engine](./labs/01_yolo_nms_from_scratch/)** `Computer Vision / YOLO` — Sifirdan Python ile IoU (Intersection over Union) hesaplama ve cok sinifli Non-Maximum Suppression (NMS) algoritmasi.
 
