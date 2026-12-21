@@ -18,7 +18,7 @@
     "title": "Active Learning Uncertainty Sampler",
     "category": "Data Labeling / ML",
     "description": "Veri etiketleme maliyetini dusurmek icin Shannon Entropy ve Margin Sampling ile en belirsiz ornekleri secen Active Learning modulu.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "04_rag_chunker_and_bm25",
