@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -12,6 +13,8 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completi
 DEFAULT_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
 
 MAX_ATTEMPTS = 3
+API_MAX_RETRIES = 5
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 REQUIRED_KEYS = ("module_code", "test_code", "lab_readme")
 
 
@@ -52,12 +55,35 @@ def call_gemini(messages: list[dict]) -> dict:
         method="POST",
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="ignore")
-        raise RuntimeError(f"Gemini API hatasi ({exc.code}): {err_body}") from exc
+    body = None
+    for retry in range(1, API_MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="ignore")
+            if exc.code in RETRYABLE_STATUS_CODES and retry < API_MAX_RETRIES:
+                wait_seconds = 5 * (2 ** (retry - 1))
+                print(
+                    f"Gemini API gecici hata ({exc.code}), "
+                    f"{wait_seconds} sn beklenip tekrar denenecek ({retry}/{API_MAX_RETRIES})...",
+                    flush=True,
+                )
+                time.sleep(wait_seconds)
+                continue
+            raise RuntimeError(f"Gemini API hatasi ({exc.code}): {err_body}") from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if retry < API_MAX_RETRIES:
+                wait_seconds = 5 * (2 ** (retry - 1))
+                print(
+                    f"Baglanti/zaman asimi hatasi ({exc}), "
+                    f"{wait_seconds} sn beklenip tekrar denenecek ({retry}/{API_MAX_RETRIES})...",
+                    flush=True,
+                )
+                time.sleep(wait_seconds)
+                continue
+            raise RuntimeError(f"Gemini API baglanti hatasi: {exc}") from exc
 
     raw_content = body["choices"][0]["message"]["content"].strip()
     if raw_content.startswith("```"):
