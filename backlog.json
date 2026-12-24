@@ -25,7 +25,7 @@
     "title": "LLM RAG Text Chunker & BM25 Retriever",
     "category": "NLP / LLM",
     "description": "LLM RAG sistemleri icin ortusmeli metin parcalayici (sliding-window chunker) ve sifirdan BM25 belge siralama motoru.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "05_edge_latency_fps_profiler",
