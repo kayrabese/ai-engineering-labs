@@ -39,7 +39,7 @@
     "title": "2D Convolution & Sobel Edge Detector",
     "category": "Image Processing",
     "description": "Harici kutuphane olmadan 2D matris konvolusyonu ve Sobel kenar tespit filtresinin saf Python implementasyonu.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "07_kalman_1d_object_tracker",

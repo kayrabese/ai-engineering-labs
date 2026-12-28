@@ -11,6 +11,7 @@ Bu repo, kendi kendini besleyen **test onaylı bir AI geliştirme hattı (Automa
 
 ## 📂 Tamamlanan Lablar
 <!-- LABS_LIST -->
+- **[2D Convolution & Sobel Edge Detector](./labs/06_sobel_convolution_kernel/)** `Image Processing` — Harici kutuphane olmadan 2D matris konvolusyonu ve Sobel kenar tespit filtresinin saf Python implementasyonu.
 - **[Edge AI FPS & P95/P99 Latency Profiler](./labs/05_edge_latency_fps_profiler/)** `Edge AI / NVIDIA Jetson` — Jetson Orin/Nano benzeri uc cihazlar icin cikarim gecikmelerini (P50, P95, P99), FPS kararligini ve SLA ihlallerini analiz eden arac.
 - **[LLM RAG Text Chunker & BM25 Retriever](./labs/04_rag_chunker_and_bm25/)** `NLP / LLM` — LLM RAG sistemleri icin ortusmeli metin parcalayici (sliding-window chunker) ve sifirdan BM25 belge siralama motoru.
 - **[Active Learning Uncertainty Sampler](./labs/03_active_learning_uncertainty_sampler/)** `Data Labeling / ML` — Veri etiketleme maliyetini dusurmek icin Shannon Entropy ve Margin Sampling ile en belirsiz ornekleri secen Active Learning modulu.
