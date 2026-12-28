@@ -32,7 +32,7 @@
     "title": "Edge AI FPS & P95/P99 Latency Profiler",
     "category": "Edge AI / NVIDIA Jetson",
     "description": "Jetson Orin/Nano benzeri uc cihazlar icin cikarim gecikmelerini (P50, P95, P99), FPS kararligini ve SLA ihlallerini analiz eden arac.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "06_sobel_convolution_kernel",
