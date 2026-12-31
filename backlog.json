@@ -46,7 +46,7 @@
     "title": "1D Kalman Filter for Object Tracking",
     "category": "Computer Vision / Tracking",
     "description": "Video karelerindeki gurultulu nesne koordinatlarini yumusatan ve bir sonraki konumu tahmin eden 1D Kalman Filtresi.",
-    "status": "pending"
+    "status": "completed"
   },
   {
     "id": "08_cloud_vs_edge_tco_calculator",
